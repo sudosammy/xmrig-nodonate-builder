@@ -19,7 +19,7 @@ Import-Module (Join-Path $scriptRoot 'Builder.Core.psm1') -Force -DisableNameChe
 $lockPath=Join-Path $root 'locks\build.lock.json'
 $lock=[IO.File]::ReadAllText($lockPath) | ConvertFrom-Json
 [void](Test-XnbLock $lock)
-if ($env:RUNNER_ENVIRONMENT -cne [string]$lock.toolchain.runnerEnvironment -or $env:ImageOS -cne 'win22') {throw 'Builds are accepted only on the GitHub-hosted windows-2022 image.'}
+if ($env:RUNNER_ENVIRONMENT -cne [string]$lock.toolchain.runnerEnvironment -or $env:ImageOS -cne 'win25-vs2026') {throw "Builds are accepted only on the GitHub-hosted windows-2025-vs2026 image (ImageOS=$($env:ImageOS))."}
 foreach ($required in @('GITHUB_REPOSITORY','GITHUB_REPOSITORY_ID','GITHUB_SHA','GITHUB_REF','ImageVersion')) {if ([string]::IsNullOrWhiteSpace([string][Environment]::GetEnvironmentVariable($required))) {throw "Missing GitHub Actions identity: $required"}}
 if ($env:GITHUB_SHA -notmatch '^[a-f0-9]{40}$' -or $env:GITHUB_REPOSITORY_ID -notmatch '^\d+$') {throw 'Malformed GitHub workflow identity.'}
 
@@ -75,10 +75,15 @@ if ((Get-XnbSha256 $donateHeader) -cne [string]$lock.patch.patchedDonateHeaderSh
 
 $cmakeOutput=(Invoke-XnbCheckedCommand -FilePath $cmake -Arguments @('--version')).StdOut
 if ($cmakeOutput -notmatch ('(?m)^cmake version '+[regex]::Escape([string]$lock.toolchain.cmakeVersion)+'$')) {throw "CMake version is not pinned $($lock.toolchain.cmakeVersion): $cmakeOutput"}
-$vsRoot='C:\Program Files\Microsoft Visual Studio\2022\Enterprise'
+$vsRoot='C:\Program Files\Microsoft Visual Studio\18\Enterprise'
 $toolset=Join-Path $vsRoot ('VC\Tools\MSVC\'+[string]$lock.toolchain.msvcToolsVersion)
 $sdk=Join-Path 'C:\Program Files (x86)\Windows Kits\10' ('Include\'+[string]$lock.toolchain.windowsSdkVersion)
-if (-not (Test-Path -LiteralPath $toolset -PathType Container) -or -not (Test-Path -LiteralPath $sdk -PathType Container)) {throw 'Pinned MSVC toolset or Windows SDK is not installed on this runner image.'}
+if (-not (Test-Path -LiteralPath $toolset -PathType Container) -or -not (Test-Path -LiteralPath $sdk -PathType Container)) {
+    $installed='none'
+    $toolRoot=Join-Path $vsRoot 'VC\Tools\MSVC'
+    if (Test-Path -LiteralPath $toolRoot -PathType Container) {$installed=((@(Get-ChildItem -LiteralPath $toolRoot -Directory)|ForEach-Object{$_.Name}) -join ', ')}
+    throw "Pinned MSVC toolset or Windows SDK is not installed on this runner image. Installed toolsets: $installed"
+}
 $depsPath=Join-Path $deps ([string]$lock.dependencies.relativePath).Replace('/','\')
 [void](Invoke-XnbCheckedCommand -FilePath $cmake -Arguments @('-S',$source,'-B',$build,'-G',[string]$lock.toolchain.generator,'-A',[string]$lock.toolchain.architecture,'-T',('version='+[string]$lock.toolchain.msvcToolsVersion),('-DCMAKE_SYSTEM_VERSION='+[string]$lock.toolchain.windowsSdkVersion),('-DXMRIG_DEPS='+$depsPath)))
 [void](Invoke-XnbCheckedCommand -FilePath $cmake -Arguments @('--build',$build,'--config',[string]$lock.toolchain.configuration,'--parallel','2') -TimeoutSeconds 3600)

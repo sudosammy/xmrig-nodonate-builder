@@ -76,7 +76,7 @@ jobs:
   build:
     needs: [check-upstream, test]
     if: needs.check-upstream.outputs.should_build == 'true'
-    runs-on: windows-2022
+    runs-on: windows-2025-vs2026
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

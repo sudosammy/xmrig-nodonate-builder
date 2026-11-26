@@ -1,21 +1,21 @@
 {
   "lockSchema": 1,
-  "recipe": 1,
+  "recipe": 2,
   "upstream": {
     "repository": "https://github.com/xmrig/xmrig.git",
-    "version": "6.26.0",
-    "tag": "v6.26.0",
-    "commit": "b2ca72480c58d197e18c885d9fc1a0c8d517e60a",
-    "tree": "2748628023ae1aead27f41cb8693fac1ae592421",
+    "version": "6.27.0",
+    "tag": "v6.27.0",
+    "commit": "be97bc8f864fdd94b1c336c8ee62136578f0b080",
+    "tree": "3887dd52e8d55f55ac2a8b47a040e02ea8494c95",
     "signingKeyPath": "keys/xmrig-signing-key.asc",
     "signingKeySha256": "e028645ffa96aa8d159ef61cd6ea68163e855007c21109f6d5214c1b3af9b63c",
     "signingFingerprint": "9AC4CEA8E66E35A5C7CDDC1B446A53638BE94409"
   },
   "dependencies": {
     "repository": "https://github.com/xmrig/xmrig-deps.git",
-    "commit": "ddfb65ec8bf4803a6c1c2037969546d018c76b54",
-    "tree": "39a743c4094037e4b1f50ce0d69b82f9678637c8",
-    "relativePath": "msvc2022/x64"
+    "commit": "17c82cb8c06074497f371ec2045364783f2053ba",
+    "tree": "168cfe2b7b60ed4e666f49dd58e4086793b544fc",
+    "relativePath": "msvc2026/x64"
   },
   "patch": {
     "path": "patches/donation-zero.patch",
@@ -24,14 +24,14 @@
     "expectedReplacements": 2
   },
   "toolchain": {
-    "runnerImage": "windows-2022",
+    "runnerImage": "windows-2025-vs2026",
     "runnerEnvironment": "github-hosted",
-    "generator": "Visual Studio 17 2022",
+    "generator": "Visual Studio 18 2026",
     "architecture": "x64",
     "configuration": "Release",
-    "cmakeVersion": "3.31.6",
-    "visualStudioProductLine": "17.14",
-    "msvcToolsVersion": "14.44.35207",
+    "cmakeVersion": "4.5.0",
+    "visualStudioProductLine": "18.12",
+    "msvcToolsVersion": "14.52.37025",
     "windowsSdkVersion": "10.0.26100.0"
   },
   "driver": {

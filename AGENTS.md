@@ -8,9 +8,9 @@
   global recipe.
 - The donation patch may change only `src/donate.h` and exactly the two compiled
   constants. Source commit/tree and the complete patched header hash must match.
-- Every reused action is pinned by a full commit SHA. Builds use only a
-  GitHub-hosted `windows-2022` runner, no repository secrets, and least-privilege
-  job permissions.
+- Every reused action is pinned by a full commit SHA. The compile job uses
+  only a GitHub-hosted `windows-2025-vs2026` runner, no repository secrets, and
+  least-privilege job permissions.
 - Publish a draft first, attach and download-verify every allowlisted asset, and
   only then publish. Never replace an existing tag or asset. Repository release
   immutability must be enabled before the first publication.

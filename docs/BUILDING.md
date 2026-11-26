@@ -13,10 +13,13 @@ The two-line patch is applied with zero context only after the complete upstream
 tree has matched its pin. The build then verifies that `src/donate.h` is the sole
 modified file and that both compiled donation constants are exactly zero.
 
-The hosted build uses `windows-2022`, Visual Studio 2022, the pinned v143 tools,
-Windows SDK, CMake, and `xmrig-deps`, without `BUILD_STATIC`. The hosted image is
-mutable, so the manifest records its exact image version; this project claims
-reviewed inputs and verifiable provenance, not bit-for-bit reproducibility.
+The hosted compile uses `windows-2025-vs2026`, Visual Studio 2026, the pinned
+MSVC 14.52 toolset, Windows SDK, CMake, and `xmrig-deps` at `msvc2026/x64`,
+without `BUILD_STATIC`. That dependency tree supplies libuv, OpenSSL, and
+hwloc. The hosted image is mutable, so the manifest records its exact image
+version; this project claims reviewed inputs and verifiable provenance, not
+bit-for-bit reproducibility. Deprecation of the `windows-2025-vs2026` label
+begins in December 2026, so moving the compile job requires another lock review.
 
 Before packaging, the workflow checks the executable version/architecture,
 the pinned WinRing driver signature, a loopback-only `--dry-run`, `DONATE 0%`,

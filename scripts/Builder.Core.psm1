@@ -109,7 +109,8 @@ function Test-XnbLock {
     }
     if ([string]$Lock.upstream.tag -cne ('v'+[string]$Lock.upstream.version)) { throw 'The upstream tag/version lock is inconsistent.' }
     if ([int]$Lock.patch.expectedReplacements -ne 2) { throw 'The donation patch must make exactly two replacements.' }
-    if ([string]$Lock.toolchain.runnerImage -cne 'windows-2022' -or [string]$Lock.toolchain.runnerEnvironment -cne 'github-hosted') { throw 'Only a GitHub-hosted windows-2022 runner is accepted.' }
+    if ([string]$Lock.toolchain.runnerImage -cne 'windows-2025-vs2026' -or [string]$Lock.toolchain.runnerEnvironment -cne 'github-hosted') { throw 'Only a GitHub-hosted windows-2025-vs2026 runner is accepted.' }
+    if ([string]$Lock.toolchain.generator -cne 'Visual Studio 18 2026') { throw 'Only the Visual Studio 18 2026 generator is accepted.' }
     return $true
 }
 

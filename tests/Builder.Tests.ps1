@@ -104,6 +104,17 @@ Describe 'xmrig-nodonate-builder policy' {
         (Get-XnbGnuPgHome -WindowsPath 'D:\a\_temp\verified-build\gnupg' -GpgPath 'C:\Program Files (x86)\GnuPG\bin\gpg.exe') | Should Be ([IO.Path]::GetFullPath('D:\a\_temp\verified-build\gnupg'))
     }
 
+    It 'compiles only on the reviewed Visual Studio 2026 runner' {
+        $lock=[IO.File]::ReadAllText((Join-Path $root 'locks\build.lock.json'))|ConvertFrom-Json
+        $workflow=[IO.File]::ReadAllText((Join-Path $root '.github\workflows\build-release.yml'))
+        $build=[regex]::Match($workflow,'(?ms)^  build:\r?\n.*?(?=^  \S|\z)')
+        $build.Success|Should Be $true
+        $build.Value|Should Match ('(?m)^    runs-on: '+[regex]::Escape([string]$lock.toolchain.runnerImage)+'$')
+        $script=[IO.File]::ReadAllText((Join-Path $root 'scripts\Invoke-VerifiedBuild.ps1'))
+        $script|Should Match 'win25-vs2026'
+        $script|Should Match ([regex]::Escape('Microsoft Visual Studio\18\Enterprise'))
+    }
+
     It 'pins every reused action by the exact full SHA in the lock' {
         $lock=[IO.File]::ReadAllText((Join-Path $root 'locks\build.lock.json'))|ConvertFrom-Json
         $workflow=[IO.File]::ReadAllText((Join-Path $root '.github\workflows\build-release.yml'))
